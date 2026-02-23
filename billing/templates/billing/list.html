@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Bills</h2>
+
+<a href="/billing/create/">Create Bill</a>
+
+<table border="1" cellpadding="8">
+
+<tr>
+<th>ID</th>
+<th>Patient</th>
+<th>Appointment</th>
+<th>Amount</th>
+<th>Paid</th>
+<th>Action</th>
+</tr>
+
+{% for b in data %}
+<tr>
+
+<td>{{ b.id }}</td>
+
+<td>{{ b.patient.user.username }}</td>
+
+<td>{{ b.appointments.id }}</td>
+
+<td>{{ b.amount }}</td>
+
+<td>{{ b.paid }}</td>
+
+<td>
+<a href="/billing/delete/{{b.id}}/">Delete</a>
+</td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>

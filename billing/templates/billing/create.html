@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Create Bill</h2>
+
+<form method="post">
+{% csrf_token %}
+
+Patient :
+
+<select name="patient">
+{% for p in patients %}
+<option value="{{p.id}}">
+{{ p.user.username }}
+</option>
+{% endfor %}
+</select>
+
+<br><br>
+
+Appointment :
+
+<select name="appointment">
+{% for a in appointments %}
+<option value="{{a.id}}">
+ID {{a.id}} - {{a.appointment_time}}
+</option>
+{% endfor %}
+</select>
+
+<br><br>
+
+Amount :
+
+<input type="number" step="0.01" name="amount">
+
+<br><br>
+
+Paid :
+
+<input type="checkbox" name="paid">
+
+<br><br>
+
+<button type="submit">Save</button>
+
+</form>
+
+</body>
+</html>

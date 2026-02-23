@@ -1,0 +1,15 @@
+<h1>Doctors List</h1>
+
+{% for d in doctors %}
+
+<p>
+
+<a href="/doctors/{{d.id}}/">
+
+{{ d.user.username }} - {{ d.specialization }}
+
+</a>
+
+</p>
+
+{% endfor %}

@@ -1,42 +1,46 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Bill
 from patients.models import Patient
 from appointments.models import Appointments
 
 
+# LIST
 def bill_list(request):
-    data = Bill.objects.all()
-    return render(request, "billing/list.html", {"data": data})
-
+    bills = Bill.objects.all().order_by('-id')
+    return render(request, "billing/list.html", {"bills": bills})
 
 def bill_create(request):
 
-    patients = Patient.objects.all()
-    appointments = Appointments.objects.all()
-
     if request.method == "POST":
 
-        patient_id = request.POST.get("patient")
         appointment_id = request.POST.get("appointment")
-        amount = request.POST.get("amount")
-        paid = request.POST.get("paid") == "on"
+
+        # check duplicate bill
+        if Bill.objects.filter(appointments_id=appointment_id).exists():
+
+            return render(request, "billing/create.html", {
+                "patients": Patient.objects.all(),
+                "appointments": Appointments.objects.all(),
+                "error": "Bill already exists for this appointment"
+            })
 
         Bill.objects.create(
-            patient_id=patient_id,
+            patient_id=request.POST.get("patient"),
             appointments_id=appointment_id,
-            amount=amount,
-            paid=paid
+            amount=request.POST.get("amount"),
+            paid=True if request.POST.get("paid") else False
         )
 
-        return redirect("/billing/")
+        # THIS MUST RUN
+        return redirect('bill_list')
 
     return render(request, "billing/create.html", {
-        "patients": patients,
-        "appointments": appointments
+        "patients": Patient.objects.all(),
+        "appointments": Appointments.objects.all()
     })
-    
 
-
+# DELETE
 def bill_delete(request, id):
-    Bill.objects.get(id=id).delete()
-    return redirect("/billing/")
+    bill = get_object_or_404(Bill, id=id)
+    bill.delete()
+    return redirect('bill_list')

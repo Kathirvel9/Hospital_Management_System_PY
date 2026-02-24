@@ -1,46 +1,41 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Appointments</title>
-</head>
-<body>
+<h2>Create Appointment</h2>
 
-<h2>Appointments</h2>
+<form method="POST">
+{% csrf_token %}
 
-<a href="/appointments/create/">Create Appointment</a>
-
-<table border="1" cellpadding="8">
-
-<tr>
-    <th>ID</th>
-    <th>Doctor</th>
-    <th>Patient</th>
-    <th>Time</th>
-    <th>Status</th>
-    <th>Action</th>
-</tr>
-
-{% for a in data %}
-<tr>
-
-    <td>{{ a.id }}</td>
-
-    <td>{{ a.doctor.user.username }}</td>
-
-    <td>{{ a.patient.user.username }}</td>
-
-    <td>{{ a.appointment_time }}</td>
-
-    <td>{{ a.status }}</td>
-
-    <td>
-        <a href="/appointments/delete/{{a.id}}/">Delete</a>
-    </td>
-
-</tr>
+Patient:
+<select name="patient" required>
+{% for p in patients %}
+<option value="{{p.id}}">{{p.user.username}}</option>
 {% endfor %}
+</select>
 
-</table>
+<br><br>
 
-</body>
-</html>
+Doctor:
+<select name="doctor" required>
+{% for d in doctors %}
+<option value="{{d.id}}">{{d.user.username}}</option>
+{% endfor %}
+</select>
+
+<br><br>
+
+Time:
+<input type="datetime-local" name="appointment_time" required>
+
+<br><br>
+
+Status:
+<select name="status">
+<option value="pending">Pending</option>
+<option value="confirmed">Confirmed</option>
+<option value="completed">Completed</option>
+<option value="cancelled">Cancelled</option>
+</select>
+
+<br><br>
+
+<button type="submit">Save</button>
+
+</form>

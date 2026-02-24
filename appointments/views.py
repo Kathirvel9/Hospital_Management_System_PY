@@ -1,46 +1,39 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Appointments
 from doctors.models import Doctor
 from patients.models import Patient
 
 
+# LIST
 def appointment_list(request):
-
-    data = Appointments.objects.select_related(
-        'doctor__user', 'patient__user'
-    )
-
-    return render(request, 'appointments/list.html', {'data': data})
-
-
-def appointment_create(request):
-
-    doctors = Doctor.objects.all()
-    patients = Patient.objects.all()
-
-    if request.method == "POST":
-
-        doctor = request.POST.get('doctor')
-        patient = request.POST.get('patient')
-        time = request.POST.get('time')
-        status = request.POST.get('status')
-
-        Appointments.objects.create(
-            doctor_id=doctor,
-            patient_id=patient,
-            appointment_time=time,
-            status=status
-        )
-
-        return redirect('/appointments/')
-
-    return render(request, 'appointments/create.html', {
-        'doctors': doctors,
-        'patients': patients
+    appointments = Appointments.objects.all().order_by('-id')
+    return render(request, 'appointments/list.html', {
+        'appointments': appointments
     })
 
 
-def appointment_delete(request, id):
+# CREATE
+def appointment_create(request):
 
-    Appointments.objects.get(id=id).delete()
-    return redirect('/appointments/')
+    if request.method == "POST":
+
+        Appointments.objects.create(
+            patient_id=request.POST.get('patient'),
+            doctor_id=request.POST.get('doctor'),
+            appointment_time=request.POST.get('appointment_time'),
+            status=request.POST.get('status')
+        )
+
+        return redirect('appointment_list')
+
+    return render(request, 'appointments/create.html', {
+        'patients': Patient.objects.all(),
+        'doctors': Doctor.objects.all()
+    })
+
+
+# DELETE
+def appointment_delete(request, id):
+    obj = get_object_or_404(Appointments, id=id)
+    obj.delete()
+    return redirect('appointment_list')
